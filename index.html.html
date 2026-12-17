@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dynamic Paywall Prototype</title>
+<meta name="claude:search" content="Interactive prototype of an AI-style dynamic paywall for a small local newspaper. Choose a simulated visitor profile and newsroom rules to see which paywall offer appears, why, and a simulated monthly report. Looks like a news article with a paywall card and control panels.">
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--text:#1d1d1b;--muted:#6b6a64;--border:#dcdad2;--accent:#3c5a99;--accent-soft:#e6ecf7;--ok:#1d7a55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--surface:#202226;--text:#ecebe6;--muted:#a09f98;--border:#34363b;--accent:#8aa8e6;--accent-soft:#2a3550;--ok:#5fcf9f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16171a;--surface:#202226;--text:#ecebe6;--muted:#a09f98;--border:#34363b;--accent:#8aa8e6;--accent-soft:#2a3550;--ok:#5fcf9f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--text);font-size:14px}
+.chk input{margin-top:3px}
+select,input[type=range]{width:100%}
+select{padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.dim{opacity:.4;pointer-events:none}
+.page h3{margin:0 0 6px;font-size:19px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.fade{position:relative;max-height:96px;overflow:hidden}
+.fade::after{content:"";position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(transparent,var(--surface))}
+.pay{border:2px solid var(--accent);border-radius:12px;padding:16px;margin-top:6px;background:var(--accent-soft)}
+.pay h4{margin:0 0 6px;font-size:17px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--bg);margin-bottom:8px}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;background:var(--accent);color:var(--bg);border:0;font:inherit;font-weight:600;cursor:pointer}
+.why{font-size:14px}.why li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.big{font-size:20px;font-weight:700;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Dynamic Paywall Prototype</h1>
+<p class="sub">Fictional paper: <em>The County Ledger</em>. Set up a visitor and the newsroom’s rules, then watch the paywall change.</p>
+<div class="grid">
+<div>
+<div class="card"><h2>1. Simulated visitor</h2>
+<div class="chk"><input type="checkbox" id="data" checked><span>Browser data available (normal tab, cookies accepted)</span></div>
+<div id="prof">
+<label>Visit history</label>
+<select id="ret"><option value="0">First visit</option><option value="1">Returning, never subscribed</option></select>
+<label>Articles read here this month: <b id="artv">2</b></label>
+<input type="range" id="art" min="0" max="10" value="2">
+<label>Referral source</label>
+<select id="ref"><option value="social">Social media</option><option value="search">Search engine</option><option value="direct">Direct / bookmark</option><option value="news">Newsletter</option></select>
+<div class="chk"><input type="checkbox" id="col"><span>Located near a college or university</span></div>
+</div></div>
+<div class="card"><h2>2. Newsroom rules</h2>
+<div class="chk"><input type="checkbox" id="r_stu" checked><span>Allow student and teacher discount</span></div>
+<div class="chk"><input type="checkbox" id="r_int" checked><span>Allow introductory discount for returning visitors</span></div>
+<div class="chk"><input type="checkbox" id="r_civ" checked><span>Allow civic engagement prompt for frequent readers</span></div>
+<div class="chk"><input type="checkbox" id="r_soc" checked><span>Allow one free article for first-time social visitors</span></div>
+<p class="note">The system can only choose from offers the newsroom switches on.</p>
+</div>
+</div>
+<div>
+<div class="card page"><h2>3. What the visitor sees</h2>
+<h3>County council approves new school bus routes</h3>
+<div class="meta">Local · 4 min read</div>
+<div class="fade"><p>The county council voted Tuesday night to approve a revised set of school bus routes that will take effect in the spring, after months of debate over travel times for rural students. Council members said the changes would shorten the longest routes by an average of twelve minutes while adding two new stops near…</p></div>
+<div class="pay" id="pay"></div></div>
+<div class="card"><h2>Why this offer</h2><ul class="why" id="why"></ul></div>
+<div class="card"><h2>4. Simulated monthly report</h2>
+<p class="note" style="margin:0 0 10px">Generates 200 random visitors, applies the same rules, and summarizes results the way the monthly report would.</p>
+<button class="btn" id="run">Simulate a month of visitors</button>
+<div id="rep" style="margin-top:12px"></div></div>
+</div></div></div>
+<script>
+var V={
+std:{k:"Standard paywall",tag:"Standard",t:"Subscribe to keep reading",b:"Local reporting takes a newsroom. Digital access is $160 a year.",c:"Subscribe for $160/year",rate:0.02},
+stu:{k:"Student and teacher discount",tag:"Student and teacher offer",t:"Students and teachers read for half price",b:"Read 3 more articles free. Then get 50% off until your graduation date or for 12 months.",c:"Claim student discount",rate:0.06},
+intro:{k:"Introductory discount",tag:"Welcome back",t:"Our offer has changed since your last visit",b:"Read this article free. Then get 50% off your first 3 months of digital access.",c:"Start at half price",rate:0.05},
+civ:{k:"Civic engagement prompt",tag:"Stay informed",t:"You’ve read several local stories this month",b:"Local news helps you follow the decisions that shape your community. Support it for a few dollars a month.",c:"Support local news",rate:0.04},
+soc:{k:"Free article for social visitors",tag:"Free article",t:"This one’s on us",b:"Read this article free, then try your first month for $1.",c:"Try for $1",rate:0.03}
+};
+function $(i){return document.getElementById(i)}
+function profile(){return{data:$("data").checked,ret:$("ret").value==="1",art:+$("art").value,ref:$("ref").value,col:$("col").checked}}
+function rules(){return{stu:$("r_stu").checked,intro:$("r_int").checked,civ:$("r_civ").checked,soc:$("r_soc").checked}}
+function decide(p,r){
+if(!p.data)return{v:V.std,why:["No visitor data is available, so personalization is skipped.","Fallback: the standard paywall is shown."]};
+var w=[];
+if(p.col&&r.stu)return{v:V.stu,why:["Location is near a college or university.","Rule matched: student and teacher discount."]};
+if(p.ret&&r.intro)return{v:V.intro,why:["Visitor has been here before and has not subscribed.","Rule matched: introductory discount."]};
+if(p.art>=3&&r.civ)return{v:V.civ,why:["Visitor has read "+p.art+" articles this month.","Rule matched: civic engagement prompt."]};
+if(p.ref==="social"&&!p.ret&&r.soc)return{v:V.soc,why:["First visit, arriving from social media.","Rule matched: free article, then $1 first month."]};
+return{v:V.std,why:["No enabled rule matched this visitor.","Fallback: the standard paywall is shown."]};
+}
+function render(){
+var p=profile(),r=rules(),d=decide(p,r),v=d.v;
+$("prof").className=p.data?"":"dim";
+$("artv").textContent=p.art;
+$("pay").innerHTML='<span class="tag">'+v.tag+'</span><h4>'+v.t+'</h4><p style="margin:0 0 12px">'+v.b+'</p><button class="btn" type="button">'+v.c+'</button>';
+$("why").innerHTML=d.why.map(function(x){return"<li>"+x+"</li>"}).join("")+(p.data?"<li>Signals used: visit history, articles read, referral source, location.</li>":"<li>Signals used: none.</li>");
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function simulate(){
+var r=rules(),n=200,cnt={},k;
+for(k in V)cnt[k]=0;
+for(var i=0;i<n;i++){
+var p={data:Math.random()<0.7,ret:Math.random()<0.4,art:Math.floor(Math.random()*9),ref:pick(["social","social","search","search","direct","news"]),col:Math.random()<0.15};
+var d=decide(p,r);
+for(k in V)if(V[k]===d.v)cnt[k]++;
+}
+var rows="",tot=0;
+for(k in V){var e=cnt[k]*V[k].rate;tot+=e;rows+="<tr><td>"+V[k].k+"</td><td class='n'>"+cnt[k]+"</td><td class='n'>"+Math.round(V[k].rate*100)+"%</td><td class='n'>"+e.toFixed(1)+"</td></tr>"}
+var base=n*V.std.rate;
+$("rep").innerHTML='<div class="scroll"><table><tr><th>Paywall shown</th><th class="n">Visitors</th><th class="n">Assumed conversion</th><th class="n">Est. subscribers</th></tr>'+rows+'</table></div><p style="margin:12px 0 0">Estimated new subscribers: <span class="big">'+tot.toFixed(1)+'</span> vs. '+base.toFixed(1)+' with the standard paywall for everyone.</p><p class="note">Conversion rates are illustrative assumptions for the demo, not measured results. Visitor profiles are randomly generated each run.</p>';
+}
+document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",render)});
+$("run").addEventListener("click",simulate);
+render();
+</script>
+</body>
+</html>
